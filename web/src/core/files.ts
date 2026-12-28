@@ -52,7 +52,8 @@ export class Files {
     }
     const m: Manifest = {name: file.name ?? 'file', size: file.size, type: file.type, chunks, ...(by && {by})};
     const dkey = this.deleteKey ? {'X-Delete-Key': await sha256hex(await this.deleteKey(id))} : undefined;
-    const status = await this.store.put(id, this.sign ? {...m, sig: await this.sign(JSON.stringify(m))} : m, dkey);
+    const signed = this.sign ? {...m, sig: await this.sign(JSON.stringify(m))} : m;
+    let status; while ((status = await this.store.put(id, signed, dkey)) === 429) await new Promise(r => setTimeout(r, 3000));   // rate limited: wait, like a chunk
     if (status !== 201) throw new Error(`manifest ${status}`);
     return id;
   }

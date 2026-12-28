@@ -37,3 +37,11 @@ test('upload, list, download, resume', async () => {
   assert.deepEqual(await stranger.list(), []);
   assert.equal(await stranger.download(id), null);
 });
+
+test('a rate-limited manifest put is retried, like a chunk', async () => {
+  const store = new Store(sig, key, BASE), files = new Files(store);
+  let puts = 0; const real = store.putChunk.bind(store);
+  store.putChunk = (slot, bytes, headers) => ++puts === 2 ? Promise.resolve(429) : real(slot, bytes, headers);   // the manifest is the second put
+  const t = Date.now(), id = await files.upload(new File([new Uint8Array(100)], 'small.bin'), 'tester');
+  assert.equal(puts, 3); assert.ok(Date.now() - t >= 3000); assert.equal((await files.list()).filter(f => f.id === id).length, 1);
+});

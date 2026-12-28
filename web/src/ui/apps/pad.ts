@@ -327,6 +327,7 @@ core.roster.onJoin = (id, i) => { prevJoinC?.(id, i); if (!viewing) sendCursorTo
 core.roster.onLeave = id => { prevLeave?.(id); if (cursors.delete(id)) paintMarks(); };
 const sendCursorTo = (id: number) => { if (document.activeElement === editor) core.sig.send(id, {t: 'cursor', from: editor.selectionStart, to: editor.selectionEnd}); };
 if (viewing) {
+  $('padsync').hidden = true;   // a reader's editor is read-only for good: nothing to wait for
   refresh = () => status(signed.keyed ? t('readOnly') : t('noHead')); refresh();
   core.sig.connect();
 }
@@ -361,6 +362,7 @@ core.sig.on('author', (from, m) => { authorOf.set(from, String(m.key).slice(0, 6
 const prevJoin = core.roster.onJoin; core.roster.onJoin = (id, i) => { prevJoin?.(id, i); core.sig.send(id, {t: 'author', key: me()}); };
 refresh = () => {
   editor.readOnly = !doc.ready || histSlot !== null || doc.storeDown;   // a store that cannot keep the text pauses editing, so nothing typed is lost
+  $('padsync').hidden = doc.ready;   // the overlay says why the editor does not take input yet
   const names = [...doc.peers].map(p => core.roster.nameOf(p)).concat(t('you'));
   const save = doc.storeDown ? t('storeDown') : !doc.ready ? t('syncing') : doc.saved === 'saving' ? t('saving') : doc.saved === 'failed' ? t('saveFailed') : doc.saved === 'saved' ? t('saved') : '';
   status(t('online', {n: names.length, names: names.join(', ')}) + (save ? ` · ${save}` : ''));

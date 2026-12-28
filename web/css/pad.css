@@ -7,6 +7,9 @@
    colours can be painted behind each run; the textarea itself is transparent. */
 #editwrap { position: relative; min-height: 0; border-inline-end: 1px solid var(--border); background: var(--bg); view-transition-name: editor; }
 #preview { view-transition-name: preview; }
+/* until the document is synced the textarea is read-only: say so on the editor itself, not only in the header */
+#padsync { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); font-size: 14px; background: color-mix(in oklch, var(--bg) 75%, transparent); }
+#padsync[hidden] { display: none; }
 #editor, #marks { position: absolute; inset: 0; margin: 0; font: 14px/1.5 ui-monospace, monospace; padding: 16px max(16px, calc((100% - 88ch) / 2)); white-space: pre-wrap; overflow-wrap: break-word; overflow: auto; box-sizing: border-box; letter-spacing: normal; tab-size: 4; }
 /* The layer shows the text, coloured by syntax, with author runs as tints when asked; the textarea's own text is invisible
    (its caret and selection are not). Colours only, never a weight or style: the two must keep the same glyph widths. */

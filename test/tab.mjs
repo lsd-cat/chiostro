@@ -13,9 +13,14 @@ const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 export async function launch(port, flags = [], init = '') {
   const base = `http://127.0.0.1:${port}`;
   const profile = mkdtempSync(join(tmpdir(), 'e2e-'));
-  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1280,800', ...flags, 'about:blank'], {stdio: 'ignore'});
+  // CI runners (Ubuntu 24.04 restricts unprivileged user namespaces, /dev/shm is small) get the usual container flags
+  const ci = process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] : [];
+  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1280,800', ...ci, ...flags, 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
+  let stderr = ''; chrome.stderr.on('data', d => { stderr = (stderr + d).slice(-4000); });
   process.on('exit', () => { chrome.kill('SIGKILL'); try { rmSync(profile, {recursive: true, force: true}); } catch {} });
-  for (let i = 0; i < 40; i++) { try { await fetch(`${base}/json/version`); break; } catch { await sleep(250); } }
+  let up = false;
+  for (let i = 0; i < 120 && !up; i++) { try { await fetch(`${base}/json/version`); up = true; } catch { await sleep(250); } }
+  if (!up) { console.error(`chrome did not open port ${port} within 30 s (exit code ${chrome.exitCode}); its stderr:\n${stderr}`); process.exit(1); }
   class Tab {
     static all = [];
     static async open(url) {

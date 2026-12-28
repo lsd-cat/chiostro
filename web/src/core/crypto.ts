@@ -1,9 +1,9 @@
 // AES-256-GCM with a random 96-bit IV prepended to the ciphertext, the same shape as an SFrame
-// suite (RFC 9605) minus its key-id/counter header. Curves are P-384 (CNSA 2.0's choice) with
-// SHA-384 signatures; one constant to move to P-521. The link secret is 256 bits (session.ts).
+// suite (RFC 9605) minus its key-id/counter header. The curve is P-521 with SHA-512 signatures;
+// one constant (and PUB) to change it. The link secret is 256 bits (session.ts).
 export type Bytes = Uint8Array<ArrayBuffer>;
-export const CURVE = 'P-384';
-const PUB = 97;   // a raw uncompressed P-384 point: 0x04 | x(48) | y(48)
+export const CURVE = 'P-521';
+const PUB = 133;   // a raw uncompressed P-521 point: 0x04 | x(66) | y(66)
 
 export const importKey = (raw: Bytes) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
 
@@ -61,7 +61,7 @@ export async function ecdhKeypair(): Promise<Ecdh> {
 /** Pairwise AES-GCM key from our private key and the peer's raw public key. */
 export async function pairKey(priv: CryptoKey, peerPub: Bytes, info: string): Promise<CryptoKey> {
   const pub = await crypto.subtle.importKey('raw', peerPub, {name: 'ECDH', namedCurve: CURVE}, false, []);
-  return deriveAes(new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: pub}, priv, 384)), info);
+  return deriveAes(new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: pub}, priv, 528)), info);
 }
 
 // --- signatures (ECDSA): checkpoints a reader can trust without being able to write them ---
@@ -72,12 +72,12 @@ export async function signKeypair(): Promise<SignKeys> {
 }
 export async function sign(priv: JsonWebKey, data: string): Promise<string> {
   const k = await crypto.subtle.importKey('jwk', priv, {name: 'ECDSA', namedCurve: CURVE}, false, ['sign']);
-  return b64u.enc(new Uint8Array(await crypto.subtle.sign({name: 'ECDSA', hash: 'SHA-384'}, k, enc(data))));
+  return b64u.enc(new Uint8Array(await crypto.subtle.sign({name: 'ECDSA', hash: 'SHA-512'}, k, enc(data))));
 }
 export async function verify(pub: JsonWebKey, sig: string, data: string): Promise<boolean> {
   try {
     const k = await crypto.subtle.importKey('jwk', pub, {name: 'ECDSA', namedCurve: CURVE}, false, ['verify']);
-    return await crypto.subtle.verify({name: 'ECDSA', hash: 'SHA-384'}, k, b64u.dec(sig), enc(data));
+    return await crypto.subtle.verify({name: 'ECDSA', hash: 'SHA-512'}, k, b64u.dec(sig), enc(data));
   } catch { return false; }
 }
 

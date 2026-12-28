@@ -43,10 +43,10 @@ that can read but not write. The room id the server sees is a SHA-256 hash of th
 Everything the server stores or forwards is AES-256-GCM, sealed in the browser. Relay messages
 carry the sender's id and a counter as authenticated data, so the relay cannot replay a message or
 attribute it to someone else. In a call each participant encrypts their own audio and video with a
-key of their own, handed to the others over ECDH (P-384) and replaced whenever someone joins or
+key of their own, handed to the others over ECDH (P-521) and replaced whenever someone joins or
 leaves. Stored blobs are sealed with their slot name as authenticated data, so a blob cannot be
 moved to another slot or another room. Pad checkpoints and file manifests are signed with ECDSA
-(P-384) under a key only editors hold, so a reader with the view link can verify them and forge
+(P-521) under a key only editors hold, so a reader with the view link can verify them and forge
 nothing. Form answers are sealed to the author's public key.
 
 The server learns room ids, blob sizes, timing and client addresses. Anyone who holds a link is a

@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "directory": "dist",
+  "origin": "https://chiost.ro",
+  "source": "https://github.com/lsd-cat/chiostro",
+  "artifact": "https://github.com/lsd-cat/chiostro/releases/download/${version}/site-${version}.tgz",
+  "default_csp": "default-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; worker-src 'self'; sandbox allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads; img-src 'self' data: blob: https:; media-src blob:; connect-src 'self'; frame-src 'self' blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+  "default_index": "index.html",
+  "fallbacks": [
+    "/index.html",
+    "/errors/404.html",
+    "/errors/429.html",
+    "/errors/50x.html"
+  ],
+  "wasm": [],
+  "extra_csp": {}
+}

@@ -5,6 +5,7 @@
   vars_files: [secrets.yml]
   vars:
     chiostro_domain: chiost.ro
+    chiostro_release: "0.2.0"   # the signed archive of this tag from GitHub releases; "" to deploy the local build instead
     chiostro_src_dir: "{{ playbook_dir }}/.."
     chiostro_store: s3
     chiostro_texmf_object_prefix: texmf/full-tl2026/   # the full TeX bundle, uploaded to the bucket with rclone (see docs/design.md)

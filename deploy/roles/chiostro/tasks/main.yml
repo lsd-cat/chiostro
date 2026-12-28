@@ -9,6 +9,7 @@
   run_once: true
   check_mode: false
   changed_when: false
+  when: not chiostro_release
 
 # --- Packages: nginx with its Lua module (Debian's build of lua-nginx-module plus lua-resty-core), git for the bundle, acme.sh from its installer ---
 - name: nginx, its Lua module and tools
@@ -99,6 +100,25 @@
     owner: root
     group: root
     mode: "0644"
+  when: not chiostro_release
+
+- name: WEBCAT enrollment (unsigned data; a release carries the signed bundle beside it)
+  ansible.builtin.copy:
+    src: "{{ chiostro_src_dir }}/.well-known/webcat/"
+    dest: "{{ chiostro_web_dir }}/.well-known/webcat/"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not chiostro_release
+
+- name: "Deploy the release archive {{ chiostro_release }} (the signed web root with .well-known/webcat/ inside)"
+  ansible.builtin.unarchive:
+    src: "{{ chiostro_release_archive }}"
+    remote_src: true
+    dest: "{{ chiostro_web_dir }}/"
+    owner: root
+    group: root
+  when: chiostro_release | length > 0
 
 # --- The store: data directories written by nginx, http-level settings, idle expiry ---
 - name: Store directories (nginx spools uploads into tmp and renames them into the app's directory)

@@ -99,6 +99,18 @@ Lua files, the store snippet from `chiostro_store` and `chiostro_s3` (the key pa
 Ansible Vault), and the daily cron jobs. Rooms are held in the memory of a single nginx worker, so
 the role requires `worker_processes 1`.
 
+### Releases and WEBCAT
+
+A pushed tag that is a bare version (`0.2.0`) runs `.github/workflows/release.yml`: it builds `dist/`,
+signs a WEBCAT manifest with the workflow's own Sigstore identity (`webcat release`, the identity named
+in `.well-known/webcat/enrollment.json`) and publishes `site-<version>.tgz`, the web root with
+`.well-known/webcat/` inside, as the GitHub release asset. `deploy/site.yml` sets `chiostro_release` to
+that version and the role unpacks the archive as the web root, so what is served is what was signed;
+with `chiostro_release` empty the role deploys a local build and the unsigned enrollment. The vhost's
+policy must equal `default_csp` in `webcat.config.json` byte for byte (`webcat csp check`), and
+`webcat site check chiost.ro` compares the live site with its manifest once enrolled. The version
+lives in `package.json` and `webcat.config.json`; the workflow refuses a tag that differs.
+
 ## Browsers
 
 Current Chrome, Firefox and Safari. In Tor Browser at the Safer level, the plan, pad, files and

@@ -9,3 +9,4 @@ config.json
 openresty/texmf
 deploy/secrets.yml
 deploy/.cache
+site-*.tgz

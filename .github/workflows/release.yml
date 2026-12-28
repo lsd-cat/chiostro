@@ -1,0 +1,25 @@
+# A pushed tag is a release: the tag is the version in webcat.config.json, the workflow builds dist/,
+# signs the manifest with this workflow's Sigstore identity (the one in the enrollment) and publishes
+# the archive (web root + .well-known/webcat/) as the release asset; deploy/site.yml deploys that archive.
+name: release
+on:
+  push:
+    tags: ["[0-9]*"]
+permissions:
+  contents: write   # the release asset
+  id-token: write   # the Sigstore identity
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: The tag is the version in webcat.config.json and package.json
+        run: test "$(node -p 'require("./webcat.config.json").version')" = "$GITHUB_REF_NAME" && test "$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm ci && npm run build
+      - run: npm install -g @freedomofpress/webcat-cli@1.0.2
+      - run: webcat release --type sigstore
+      - name: Publish the archive where webcat.config.json's artifact resolves
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "$GITHUB_REF_NAME" "site-$GITHUB_REF_NAME.tgz" --title "$GITHUB_REF_NAME" --notes "Signed WEBCAT release; deploy with deploy/site.yml (chiostro_release: $GITHUB_REF_NAME)."

@@ -2,6 +2,9 @@
 # One host, one vhost, every app: the bundle in dist/, config.json as data, relay.lua for the relay
 # and the store. Override per host (host_vars / playbook vars / -e). Set chiostro_src_dir to this repo's root.
 chiostro_src_dir: "{{ playbook_dir }}/../.."
+# A released version (a tag, e.g. 0.2.0): the web root is the signed archive from GitHub, with .well-known/webcat/ inside; empty: build dist/ here and serve the repo's enrollment
+chiostro_release: ""
+chiostro_release_archive: "https://github.com/lsd-cat/chiostro/releases/download/{{ chiostro_release }}/site-{{ chiostro_release }}.tgz"
 
 # REQUIRED: the domain. It serves the landing page at / and every tool in chiostro_config.apps under its
 # path (/meet/, /pad/, ...): one name, one certificate. Rooms are per nginx worker, so the role

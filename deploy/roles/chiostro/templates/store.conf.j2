@@ -19,7 +19,8 @@ location ^~ /_s3/ {
 	proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
 	proxy_hide_header x-amz-request-id; proxy_hide_header x-amz-id-2;
 	proxy_hide_header Content-Type; proxy_hide_header Content-Disposition;   # a blob is bytes whatever the uploader called it: never a page on this origin
-	add_header Content-Type application/octet-stream always; add_header Content-Disposition attachment always; add_header X-Content-Type-Options nosniff always;
+	include snippets/chiostro-headers.conf;
+	add_header Content-Type application/octet-stream always; add_header Content-Disposition attachment always;
 	add_header Cache-Control "private, max-age=31536000, immutable";
 }
 # the TeX bundle's objects, the same way but cached on disk: the bucket is asked once per file
@@ -35,7 +36,8 @@ location ^~ /_s3texmf/ {
 	proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
 	proxy_cache chiostro_texmf; proxy_cache_key $uri; proxy_cache_valid 200 365d; proxy_ignore_headers Cache-Control Expires Set-Cookie; proxy_cache_lock on;
 	proxy_hide_header x-amz-request-id; proxy_hide_header x-amz-id-2; proxy_hide_header Content-Type; proxy_hide_header Content-Disposition;
-	add_header Content-Type application/octet-stream always; add_header X-Content-Type-Options nosniff always; add_header X-Cache $upstream_cache_status always;
+	include snippets/chiostro-headers.conf;
+	add_header Content-Type application/octet-stream always; add_header X-Cache $upstream_cache_status always;
 	add_header Cache-Control "public, max-age=31536000, immutable";
 }
 location = /_expire { allow 127.0.0.1; allow ::1; deny all; content_by_lua_file {{ chiostro_app_dir }}/expire.lua; }

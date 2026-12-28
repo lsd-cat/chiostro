@@ -184,6 +184,15 @@
     state: "{{ 'present' if chiostro_store == 'disk' else 'absent' }}"
   when: "'pad' in chiostro_config.apps"
 
+- name: Headers on every response (the policy among them), included by the vhost and by every location with its own add_header
+  ansible.builtin.template:
+    src: headers.conf.j2
+    dest: /etc/nginx/snippets/chiostro-headers.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: reload nginx
+
 - name: Where the store lives (disk or bucket), included by the vhost
   ansible.builtin.template:
     src: store.conf.j2

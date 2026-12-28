@@ -24,16 +24,7 @@ server {
 	ssl_certificate_key {{ chiostro_ssl_key }};
 	ssl_protocols TLSv1.2 TLSv1.3;
 	ssl_prefer_server_ciphers on;
-	add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
-	# WEBCAT: this policy must equal default_csp in webcat.config.json byte for byte (sandbox is required because frame-src names other origins;
-	# blob: frames are the shared-PDF viewer, blob: images decrypted attachments, https: images the pad's hot-linked ones).
-	add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; worker-src 'self'; sandbox allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads; img-src 'self' data: blob: https:; media-src blob:; connect-src {{ (["'self'"] + chiostro_connect_src.split()) | join(' ') }}; frame-src {{ (["'self'", 'blob:'] + chiostro_frame_src.split()) | join(' ') }}; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" always;
-	add_header X-Content-Type-Options "nosniff" always;
-	add_header X-Frame-Options "DENY" always;
-	add_header Referrer-Policy "no-referrer" always;
-{% if chiostro_webcat_delegation %}
-	add_header X-Webcat-Delegation "{{ chiostro_webcat_delegation }}" always;   # same signed release and enrollment as this upstream
-{% endif %}
+	include snippets/chiostro-headers.conf;   # HSTS, the policy, nosniff, frame and referrer rules (headers.conf.j2)
 	add_header Cache-Control no-cache always;   # revalidate every time, so a deploy is live on the next reload
 
 	root {{ chiostro_web_dir }};
@@ -49,7 +40,7 @@ server {
 	location ^~ /.well-known/webcat/ { }   # enrollment, bundle and history: WEBCAT reads them here (the static regex below skips dotted directories)
 	location ~ "^/([a-z0-9-]+/){0,3}[a-z0-9-]+\.(js|css|svg|png|webp|json)$" { try_files $uri =404; }   # the bundle, the extensions, themes/ (logos)
 {% if not chiostro_texmf_object_prefix %}
-	location ^~ /texmf/ { alias {{ chiostro_web_dir }}/texmf/; add_header Cache-Control "public, max-age=31536000, immutable"; }   # TeX Live files for PDF export (tstex), if deployed
+	location ^~ /texmf/ { alias {{ chiostro_web_dir }}/texmf/; include snippets/chiostro-headers.conf; add_header Cache-Control "public, max-age=31536000, immutable"; }   # TeX Live files for PDF export (tstex), if deployed
 {% endif %}
 
 	# Blind relay: text + binary WebSocket frames forwarded between peers of a room. Lua state is
@@ -65,7 +56,7 @@ server {
 		client_body_temp_path {{ chiostro_data_dir }}/tmp;
 		content_by_lua_file {{ chiostro_app_dir }}/relay.lua;
 	}
-	# add_header in a location replaces the server's set: the blob locations repeat nosniff and say "bytes, download" so no blob is ever a page on this origin
-	location ^~ /_blob/ { internal; alias {{ chiostro_data_dir }}/; add_header Cache-Control "private, max-age=31536000, immutable"; add_header Content-Disposition attachment; add_header X-Content-Type-Options nosniff always; }
-	location ^~ /_index/ { internal; alias {{ chiostro_data_dir }}/; add_header Cache-Control no-cache always; add_header X-Content-Type-Options nosniff always; }
+	# the blob locations say "bytes, download" so no blob is ever a page on this origin; the snippet brings the policy and nosniff back
+	location ^~ /_blob/ { internal; alias {{ chiostro_data_dir }}/; include snippets/chiostro-headers.conf; add_header Cache-Control "private, max-age=31536000, immutable"; add_header Content-Disposition attachment; }
+	location ^~ /_index/ { internal; alias {{ chiostro_data_dir }}/; include snippets/chiostro-headers.conf; add_header Cache-Control no-cache always; }
 }

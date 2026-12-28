@@ -29,6 +29,7 @@ export function comments(store: Store, panel: HTMLElement, text: () => string, m
     const entries = (await store.list()).filter(e => e.slot.startsWith(PREFIX));
     const heads = entries.filter(e => !e.slot.includes('.')), replies = new Map<string, Entry[]>();
     for (const e of entries) if (e.slot.includes('.')) { const [h] = e.slot.split('.'); replies.set(h!, [...(replies.get(h!) ?? []), e]); }
+    await Promise.all(entries.filter(e => !cache.has(e.slot)).map(e => blob(e.slot)));   // side by side; the loop below hits the cache
     for (const e of heads) {
       const h = await blob(e.slot); if (!isHead(h)) continue;
       const th: Thread = threads.get(e.slot) ?? {slot: e.slot, quote: h.quote, before: h.before, after: h.after, posts: [], pos: null, resolved: false};

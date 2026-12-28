@@ -18,15 +18,14 @@ export class Files {
   private manifests = new Map<string, Manifest | null>();   // by slot: a manifest never changes, so it is read once
   constructor(private store: Store) {
     const prev = store.onChange;
-    store.onChange = e => { prev?.(e); if (!e.slot.includes('.')) { if (e.size < 0) this.manifests.delete(e.slot); this.onChange?.(); } };   // manifests have no chunk suffix
+    store.onChange = e => { prev?.(e); if (!e.slot.includes('.') && !e.slot.startsWith('0000')) { if (e.size < 0) this.manifests.delete(e.slot); this.onChange?.(); } };   // manifests have no chunk suffix
   }
 
   /** Complete files, oldest first. */
   async list(): Promise<FileEntry[]> {
-    const entries = (await this.store.list()).filter(e => !e.slot.includes('.'));
-    const out: FileEntry[] = [];
-    for (const e of entries) { const m = await this.readManifest(e.slot); if (m) out.push({...m, id: e.slot, at: e.at}); }
-    return out;
+    const entries = (await this.store.list()).filter(e => !e.slot.includes('.') && !e.slot.startsWith('0000'));   // checkpoints are not files: a long pad has hundreds
+    const ms = await Promise.all(entries.map(e => this.readManifest(e.slot)));   // side by side: a pad with hundreds of files
+    return entries.flatMap((e, i) => ms[i] ? [{...ms[i], id: e.slot, at: e.at}] : []);
   }
   private async readManifest(slot: string): Promise<Manifest | null> {
     if (this.manifests.has(slot)) return this.manifests.get(slot)!;

@@ -33,6 +33,7 @@ test('upload, list, download, resume', async () => {
   await files.upload(file, 'tester', undefined, id2);
   assert.equal((await store.list()).length, before + 3, 'chunk 0 was skipped: only chunks 1, 2 and the manifest were written');
   // a stranger with another key sees ciphertext only
+  await store.put('0000' + 'c'.repeat(28), {state: 'a checkpoint'}); assert.equal((await files.list()).length, 2, 'a checkpoint-shaped slot is not listed as a file');
   const stranger = new Files(new Store(sig, await storeKeys(crypto.getRandomValues(new Uint8Array(16)), 'share/store'), BASE));
   assert.deepEqual(await stranger.list(), []);
   assert.equal(await stranger.download(id), null);

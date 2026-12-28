@@ -85,7 +85,7 @@ export class Doc<S, O> {
     return false;
   }
   /** Every checkpoint that verifies, oldest first (a view-link holder can write checkpoint-shaped garbage). */
-  async checkpoints() { const out = []; for (const e of (await this.store.list()).filter(e => isCheckpoint(e.slot))) if (await this.read(e.slot)) out.push(e); return out; }
+  async checkpoints() { const all = (await this.store.list()).filter(e => isCheckpoint(e.slot)); const ok = await Promise.all(all.map(e => this.read(e.slot))); return all.filter((_, i) => ok[i]); }
   checkpoint(slot: string): Promise<S | null> { return this.read(slot).then(s => s?.state ?? null); }
   /** A checkpoint blob, if it is ours and (when verifying) signed by the editors' key. */
   private async read(slot: string): Promise<{state: S; x?: unknown} | null> {

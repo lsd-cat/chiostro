@@ -131,6 +131,7 @@ export async function joinSigned(name: string, roomApp = app, viewing = params.h
   let keys: SignKeys | null = null, pub: JsonWebKey | null = null;
   if (!viewing) {
     const head = new Store(core.sig, await storeKeys(sess.raw, `${roomApp}/head`));
+    let first: Promise<unknown> | null = core.store.get(HEAD_PUB);   // fetched beside the private head: one round trip, not two
     keys = (await head.get(HEAD_PRIV)) as SignKeys | null;
     if (!keys?.priv || !keys.pub) {
       const fresh = await signKeypair();
@@ -144,7 +145,7 @@ export async function joinSigned(name: string, roomApp = app, viewing = params.h
     // The public key readers verify with lives in the room, first come first served. It must be ours before
     // anyone gets a view link: published now if missing (a rate limit is retried), and if the slot holds
     // another key the pad is not ours to vouch for.
-    const published = async () => JSON.stringify(((await core.store.get(HEAD_PUB)) as {pub?: JsonWebKey} | null)?.pub) === JSON.stringify(pub);
+    const published = async () => { const v = (await (first ?? core.store.get(HEAD_PUB))) as {pub?: JsonWebKey} | null; first = null; return JSON.stringify(v?.pub) === JSON.stringify(pub); };
     for (let tries = 0; !(await published()); tries++) {
       const st = await core.store.put(HEAD_PUB, {pub});
       if (st === 201) break;

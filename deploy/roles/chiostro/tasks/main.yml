@@ -111,6 +111,13 @@
     mode: "0644"
   when: not chiostro_release
 
+- name: A signed release is verified against its policy, so the policy cannot be changed per host
+  ansible.builtin.assert:
+    that: chiostro_connect_src == "" and chiostro_frame_src == "https:"
+    fail_msg: "chiostro_connect_src and chiostro_frame_src must stay at their defaults with chiostro_release: the header must equal the signed manifest's policy byte for byte."
+    quiet: true
+  when: chiostro_release | length > 0
+
 - name: "Deploy the release archive {{ chiostro_release }} (the signed web root with .well-known/webcat/ inside)"
   ansible.builtin.unarchive:
     src: "{{ chiostro_release_archive }}"
@@ -224,6 +231,15 @@
     group: root
     mode: "u=rwX,go=rX"
   when: chiostro_texmf | bool and not chiostro_texmf_object_prefix
+
+- name: Branding files (logo and images, outside the signed bundle)
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ chiostro_web_dir }}/branding/"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ chiostro_branding }}"
 
 - name: Deployment config (data, not part of the signed bundle)
   ansible.builtin.copy:

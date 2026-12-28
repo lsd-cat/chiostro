@@ -52,5 +52,14 @@ nothing. Form answers are sealed to the author's public key.
 The server learns room ids, blob sizes, timing and client addresses. Anyone who holds a link is a
 full member of that room.
 
+## Host your own
+
+Every release is a signed archive of the web root, built and signed by this repository's GitHub
+workflow and verifiable with [WEBCAT](https://github.com/freedomofpress/webcat). Your instance
+serves that archive unchanged: the Ansible role downloads it, adds your `config.json` (name,
+tagline, logo, links, colours, STUN server, which tools) and your logo, and sends the header that
+tells WEBCAT your site runs chiost.ro's release. `deploy/site.example.yml` is the whole recipe.
+Then enroll your domain with the enrollment the archive carries.
+
 Everything else, from running it locally to the deploy role, the key schedule and the limits, is in
 [docs/design.md](docs/design.md). The planner's grid logic is ported from [crab.fit](https://github.com/GRA0007/crab.fit) (GPL-3.0).

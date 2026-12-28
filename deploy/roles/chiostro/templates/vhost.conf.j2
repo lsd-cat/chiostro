@@ -31,6 +31,9 @@ server {
 	add_header X-Content-Type-Options "nosniff" always;
 	add_header X-Frame-Options "DENY" always;
 	add_header Referrer-Policy "no-referrer" always;
+{% if chiostro_webcat_delegation %}
+	add_header X-Webcat-Delegation "{{ chiostro_webcat_delegation }}" always;   # same signed release and enrollment as this upstream
+{% endif %}
 	add_header Cache-Control no-cache always;   # revalidate every time, so a deploy is live on the next reload
 
 	root {{ chiostro_web_dir }};

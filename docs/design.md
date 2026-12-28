@@ -111,6 +111,15 @@ policy must equal `default_csp` in `webcat.config.json` byte for byte (`webcat c
 `webcat site check chiost.ro` compares the live site with its manifest once enrolled. The version
 lives in `package.json` and `webcat.config.json`; the workflow refuses a tag that differs.
 
+Another host deploys the same archive (`deploy/site.example.yml`): the policy is part of what was
+signed, so the role refuses `chiostro_connect_src` and `chiostro_frame_src` changes in release mode;
+personalisation is `chiostro_config` (served as `config.json`, data the bundle validates) and
+`chiostro_branding` files under `/branding/`, which the manifest does not cover because WEBCAT
+does not verify images. `chiostro_webcat_delegation: chiost.ro` adds `X-Webcat-Delegation`; the
+extension accepts it when both domains are enrolled under the same enrollment hash, which they are
+when the host serves the archive's `.well-known/webcat/` as is, and then labels the site as
+verified through chiost.ro.
+
 ## Browsers
 
 Current Chrome, Firefox and Safari. In Tor Browser at the Safer level, the plan, pad, files and

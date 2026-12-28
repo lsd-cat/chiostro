@@ -1,0 +1,25 @@
+# Host Chiostro on your own domain from the signed release: ansible-playbook deploy/site.example.yml
+# Copy this file, change the domain, the branding and the config, keep the policy (the role refuses changes to it in
+# release mode: the signed manifest names it). The archive carries the enrollment; after the first deploy, enroll:
+#   webcat enrollment submit example.org
+- hosts: example.org
+  become: true
+  vars:
+    chiostro_domain: example.org
+    chiostro_release: "0.2.0"                 # a tag of github.com/lsd-cat/chiostro with a signed release
+    chiostro_webcat_delegation: chiost.ro     # WEBCAT shows "verified (chiost.ro)": same release, same enrollment
+    chiostro_branding: ["{{ playbook_dir }}/branding/logo.svg"]
+    chiostro_force_single_worker: true
+    chiostro_store: disk                      # or s3 with chiostro_s3 (vault the key pair)
+    chiostro_config:
+      name: Example Meet
+      tagline: Meetings for the Example collective
+      logo: /branding/logo.svg
+      intro: Run by Example on a server in Berlin. Rooms expire after 30 to 90 days without a write.
+      links: [{label: Example, url: https://example.org}, {label: Source, url: https://github.com/lsd-cat/chiostro}]
+      apps: [meet, when, pad, share, form]
+      media: relay
+      iceServers: [{urls: "stun:example.org:3478"}]
+      theme: {light: {accent: "#2a6f4e"}, dark: {accent: "#6fcf9a"}}
+  roles:
+    - chiostro

@@ -65,7 +65,7 @@ export class Roster {
   private rotateSenderKey() {
     if (!this.onKey) return;   // no media on this room (pad, files): names and pairwise keys only
     this.kid = (this.kid + 1) % 256;
-    const kid = this.kid, key = this.senderKey = crypto.getRandomValues(new Uint8Array(16));
+    const kid = this.kid, key = this.senderKey = crypto.getRandomValues(new Uint8Array(32));
     for (const id of this.peers.keys()) this.sendSenderKey(id);
     // Distribute first, switch our encoder a moment later: over a real network the first frames
     // under the new key would otherwise beat the key itself to the receivers.

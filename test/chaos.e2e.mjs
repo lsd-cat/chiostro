@@ -12,7 +12,7 @@ const text = `document.getElementById('editor').value`;
 const burst = (parts, gap) => `(async () => { const e = document.getElementById('editor'); for (const s of ${JSON.stringify(parts)}) { const bounds = [0, ...[...new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(e.value)].map(g => g.index + g.segment.length)]; const p = bounds[Math.floor(Math.random() * bounds.length)]; e.value = e.value.slice(0, p) + s + e.value.slice(p); e.setSelectionRange(p + s.length, p + s.length); e.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, ${gap})); } })()`;
 const wellFormed = `(s => { for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 0xD800 && c <= 0xDBFF) { const d = s.charCodeAt(i + 1); if (!(d >= 0xDC00 && d <= 0xDFFF)) return false; i++; } else if (c >= 0xDC00 && c <= 0xDFFF) return false; } return true; })(${text})`;
 
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 const a = await Tab.open(ROOT + 'pad/#' + M); const url = await a.until(ready);
 const T = await toolKey(url.split('#')[1], 'pad');
 const join = async name => { const t = await Tab.open(ROOT); await t.until(`document.getElementById('toolgrid') && 'yes'`); await t.eval(`localStorage.setItem('author', ${JSON.stringify(name.repeat(4).slice(0, 8))}); localStorage.setItem('name', ${JSON.stringify(name)}); location.href = ${JSON.stringify(ROOT + 'pad/#~' + T)}; 1`); await t.until(ready); return t; };

@@ -8,7 +8,7 @@ import {launch, sleep, ROOT} from './tab.mjs';
 const {Tab, fail} = await launch(9289, ['--window-size=1280,900']);
 process.on('uncaughtException', e => { console.error(e.message.slice(0, 300)); for (const t of Tab.all) console.error('tab:', t.violations); process.exit(1); });
 
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 const a = await Tab.open(ROOT + 'when/#' + M);
 await a.until(`!document.getElementById('create').hidden && document.querySelectorAll('#days button').length > 20 && 'yes'`);
 await a.eval(`(() => { const d = [...document.querySelectorAll('#days button')]; const ev = (el, type) => el.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerId: 1})); for (let i = 0; i < 14; i++) { ev(d[i], 'pointerdown'); ev(window, 'pointerup'); }

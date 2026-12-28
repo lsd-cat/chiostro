@@ -12,7 +12,7 @@ const set = s => `(() => { const e = document.getElementById('editor'); e.value 
 const tinted = `[...document.querySelectorAll('#marks .cm')].map(s => s.textContent).join('')`;
 const threadsShown = `[...document.querySelectorAll('#threadlist .thread')].map(t => t.querySelector('.quote').textContent + '|' + [...t.querySelectorAll('.post p')].map(p => p.textContent).join('/')).join(';')`;
 
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 const a = await Tab.open(ROOT + 'pad/#' + M); const url = await a.until(ready);
 const T = await toolKey(url.split('#')[1], 'pad');
 await a.eval(set('# Plan\n\nWe meet on Monday at noon.\n'));

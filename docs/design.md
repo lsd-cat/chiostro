@@ -4,7 +4,9 @@ The reference for how the pieces fit: links and keys, the security model, config
 
 ## Links and keys
 
-A meeting link (`/#M`) opens every tool of a meeting. Each tool derives its own secret
+A meeting link (`/#M`) opens every tool of a meeting; `M` is 256 random bits, base64url. Keys are
+AES-256-GCM, the curves P-384 (ECDH for calls and sealed form answers, ECDSA with SHA-384 for
+signed checkpoints), room ids and HKDF use SHA-256. Each tool derives its own secret
 `T = HKDF(M, "tool/<app>")`. A tool link (`/pad/#~T`) opens that tool alone, and `M` cannot be
 computed from `T`. When a tool is opened from a meeting link, the address bar is rewritten to the
 tool link and `M` is kept in session storage of that tab, so copying the address shares that tool

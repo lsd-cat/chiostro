@@ -12,7 +12,7 @@ const set = s => `(() => { const e = document.getElementById('editor'); e.value 
 const b64u = b => Buffer.from(b).toString('base64url');
 
 // --- hostile markdown: every way to run or reach something, in one document ---
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 const a = await Tab.open(ROOT + 'pad/#' + M); const url = await a.until(ready);
 const T = await toolKey(url.split('#')[1], 'pad');
 const payloads = [
@@ -47,7 +47,7 @@ await a.until(`document.getElementById('hstatus').textContent.endsWith('Saved') 
 const V0 = await viewKey(T, 'pad');
 const roomId = Buffer.from(await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode('pad:' + V0))).toString('hex');
 const hkdf = await webcrypto.subtle.importKey('raw', Buffer.from(T, 'base64url'), 'HKDF', false, ['deriveKey']);
-const key = await webcrypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('pad/signaling')}, hkdf, {name: 'AES-GCM', length: 128}, false, ['encrypt']);
+const key = await webcrypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('pad/signaling')}, hkdf, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
 let ctr = 0, myId = 0;   // the relay's hello gives our id; it is in every seal's authenticated data, so the relay cannot re-attribute a message
 const sealed = async (obj, counter = ++ctr) => { const c = new Uint8Array(8); new DataView(c.buffer).setUint32(0, counter); new DataView(c.buffer).setUint32(4, myId); const iv = webcrypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await webcrypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: c}, key, new TextEncoder().encode(JSON.stringify(obj)))); return b64u(Buffer.concat([c.subarray(0, 4), iv, ct])); };   // the wire carries the counter; the id is implied by the relay's framing
 const ws = new WebSocket(`${ROOT.replace(/^http/, 'ws')}ws/pad/${roomId}`);
@@ -96,9 +96,9 @@ await r.close();
 
 // --- a room no editor ever opened: a checkpoint sealed with the view key but unsigned must not reach a reader ---
 const enc = s => new TextEncoder().encode(s), sha256hex = async s => Buffer.from(await webcrypto.subtle.digest('SHA-256', enc(s))).toString('hex');
-const T3 = await toolKey(randomBytes(16).toString('base64url'), 'pad'), V3 = await viewKey(T3, 'pad'), room3 = await sha256hex('pad:' + V3);
+const T3 = await toolKey(randomBytes(32).toString('base64url'), 'pad'), V3 = await viewKey(T3, 'pad'), room3 = await sha256hex('pad:' + V3);
 const hk = await webcrypto.subtle.importKey('raw', Buffer.from(V3, 'base64url'), 'HKDF', false, ['deriveKey']);
-const storeKey = await webcrypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc('pad/store')}, hk, {name: 'AES-GCM', length: 128}, false, ['encrypt']);
+const storeKey = await webcrypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc('pad/store')}, hk, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
 const sealBlob = async (slot, obj) => { const iv = webcrypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await webcrypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: enc(slot)}, storeKey, enc(JSON.stringify(obj)))); return Buffer.concat([Buffer.from([1]), iv, ct]); };
 const slot3 = '0000' + 'e'.repeat(20) + '00000001';
 if ((await fetch(`${ROOT}blob/pad/${room3}/${slot3}`, {method: 'PUT', body: await sealBlob(slot3, {state: '# Forged\n\nUnsigned, and the room has no key.', v: 1})})).status !== 201) fail('the forged checkpoint should land');
@@ -110,7 +110,7 @@ console.log('keyless room: the reader shows nothing of the forged checkpoint');
 await r3.close();
 
 // --- the key slot squatted before the editor arrives: the editor refuses to vouch and offers no view link ---
-const T4 = await toolKey(randomBytes(16).toString('base64url'), 'pad'), V4 = await viewKey(T4, 'pad'), room4 = await sha256hex('pad:' + V4);
+const T4 = await toolKey(randomBytes(32).toString('base64url'), 'pad'), V4 = await viewKey(T4, 'pad'), room4 = await sha256hex('pad:' + V4);
 if ((await fetch(`${ROOT}blob/pad/${room4}/${'2'.repeat(32)}`, {method: 'PUT', body: randomBytes(64)})).status !== 201) fail('the squat should land');
 const e4 = await Tab.open(ROOT + 'pad/#~' + T4);
 await e4.until(`document.getElementById('hstatus').textContent.includes('signing key') && 'yes'`, 30000);

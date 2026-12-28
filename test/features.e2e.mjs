@@ -11,7 +11,7 @@ const {Tab, profile, fail} = await launch(9306, ['--window-size=1280,900', '--us
 process.on('uncaughtException', e => { console.error(e.message.slice(0, 300)); for (const t of Tab.all) console.error('tab:', t.violations); process.exit(1); });
 const click = id => `document.getElementById('${id}').click(); 1`;
 const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 
 // --- shell: the landing page's cards carry the key, language, theme ---
 const home = await Tab.open(ROOT + '#' + M); await home.until(`document.querySelectorAll('#toolgrid a').length === 5 && 'yes'`);

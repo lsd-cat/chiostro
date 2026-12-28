@@ -15,7 +15,7 @@ const nav = `[...document.querySelectorAll('#nav a')].map(a => a.getAttribute('h
 const home = await Tab.open(ROOT); await home.until(`document.querySelectorAll('#toolgrid a').length === 5 && 'yes'`);
 const cards = await home.eval(`[...document.querySelectorAll('#toolgrid a')].map(a => a.getAttribute('href'))`);
 const K = cards[0].split('#')[1];
-if (!/^[\w-]{22}$/.test(K) || !cards.every(h => h.endsWith('#' + K))) fail('landing cards should share one key: ' + cards.join(' '));
+if (!/^[\w-]{43}$/.test(K) || !cards.every(h => h.endsWith('#' + K))) fail('landing cards should share one key: ' + cards.join(' '));
 console.log('key', K, 'cards', cards.join(' '));
 await home.close();
 const sameKey = async (t, who) => { const links = await t.eval(nav); if (!links.every(h => h.endsWith('#' + K))) fail(`${who}: header links lost the key: ${links}`); };

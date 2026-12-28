@@ -11,7 +11,7 @@ const {Tab, profile, fail} = await launch(9309, ['--window-size=1280,900']);
 process.on('uncaughtException', e => { console.error(e.message.slice(0, 300)); for (const t of Tab.all) console.error('tab:', t.violations); process.exit(1); });
 const eventReady = `!document.getElementById('event').hidden && document.querySelectorAll('.grid .cell').length > 0 && 'yes'`;
 const inZone = async (zone, url) => { const t = await Tab.open('about:blank'); await t.call('Emulation.setTimezoneOverride', {timezoneId: zone}); await t.goto(url); return t; };
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 
 // Tokyo picks 28 and 29 March 2026 (Europe moves its clocks on the 29th), 9 to 18 Tokyo time
 const tokyo = await inZone('Asia/Tokyo', ROOT + 'when/#' + M);
@@ -62,7 +62,7 @@ console.log('ics starts', dt[1], 'UTC');
 
 // a slow clock cannot beat a deadline: the organiser sets yesterday, a client three days behind still sees the form and submits, the server's time excludes it
 const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-const org = await inZone('Europe/Rome', ROOT + 'when/#' + randomBytes(16).toString('base64url'));
+const org = await inZone('Europe/Rome', ROOT + 'when/#' + randomBytes(32).toString('base64url'));
 await org.until(`!document.getElementById('create').hidden && document.querySelectorAll('#days button').length > 20 && 'yes'`);
 await org.eval(`(() => { const d = document.querySelectorAll('#days button'); d[0].dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 1})); window.dispatchEvent(new PointerEvent('pointerup')); document.getElementById('ename').value = 'Deadline'; document.getElementById('by').value = '${yesterday}'; document.getElementById('go').click(); })(); 1`);
 const url2 = await org.until(`${eventReady} && location.href`);

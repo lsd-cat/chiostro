@@ -16,14 +16,14 @@ const set = s => `(() => { const e = document.getElementById('editor'); e.value 
 const compiled = `(f => f && f.src.startsWith('blob:') && 'compiled PDF in the preview')(document.querySelector('#preview iframe.pdfview'))`;
 
 // pad B: markdown, long enough to add a page when included
-const other = await Tab.open(ROOT + 'pad/#' + randomBytes(16).toString('base64url')); const otherUrl = await other.until(ready);
+const other = await Tab.open(ROOT + 'pad/#' + randomBytes(32).toString('base64url')); const otherUrl = await other.until(ready);
 await other.eval(set('# From pad B\n\n' + Array.from({length: 40}, (_, i) => `Paragraph ${i} of the other pad, included by its link.`).join('\n\n') + '\n'));
 await other.until(`document.getElementById('hstatus').textContent.endsWith('Saved') && 'yes'`, 30000);
 const otherTool = await toolKey(otherUrl.split('#')[1], 'pad');
 
 // pad A: markdown with an attachment, then converted
 writeFileSync(join(profile, 'fig.png'), png(120, 80));
-const a = await Tab.open(ROOT + 'pad/#' + randomBytes(16).toString('base64url')); const url = await a.until(ready);
+const a = await Tab.open(ROOT + 'pad/#' + randomBytes(32).toString('base64url')); const url = await a.until(ready);
 await a.eval(set('# Converted\n\nA paragraph with **bold**.\n\n'));
 await a.setFiles('#attachfile', [join(profile, 'fig.png')]);
 await a.until(`/!\\[fig\\.png\\]\\(file:[0-9a-f]{32}\\)/.test(${text}) && 'yes'`, 30000);

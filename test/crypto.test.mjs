@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {importKey, seal, open, b64u} from '../dist/core/crypto.js';
 
 test('seal/open roundtrip and tamper detection', async () => {
-  const raw = crypto.getRandomValues(new Uint8Array(16));
+  const raw = crypto.getRandomValues(new Uint8Array(32));
   const key = await importKey(raw);
   const msg = new TextEncoder().encode('hello frame');
   const boxed = await seal(key, msg);
@@ -22,7 +22,7 @@ test('seal/open roundtrip and tamper detection', async () => {
 import {deriveAes, ecdhKeypair, pairKey, u32, concat} from '../dist/core/crypto.js';
 
 test('HKDF domain separation and ECDH pairwise agreement', async () => {
-  const link = crypto.getRandomValues(new Uint8Array(16));
+  const link = crypto.getRandomValues(new Uint8Array(32));
   const msg = new TextEncoder().encode('x');
   const sig1 = await deriveAes(link, 'chiostro/signaling'), sig2 = await deriveAes(link, 'chiostro/signaling');
   assert.deepEqual(await open(sig2, await seal(sig1, msg)), msg);                      // same ikm+info -> same key

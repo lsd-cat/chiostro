@@ -14,7 +14,7 @@ const eventReady = `!document.getElementById('event').hidden && document.querySe
 const pressed = `document.querySelectorAll('#editor .cell[aria-pressed="true"]').length`;
 const cell = (x, y) => `document.querySelector('#editor .cell[data-x="${x}"][data-y="${y}"]')`;
 
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 const a = await Tab.open(BASE + '#' + M);
 await a.until(`!document.getElementById('create').hidden && document.querySelectorAll('#days button').length > 20`);
 // two consecutive days, 9–17 in the browser zone (the defaults), name

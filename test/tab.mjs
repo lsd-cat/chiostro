@@ -54,6 +54,6 @@ export async function launch(port, flags = [], init = '') {
 }
 
 // Keys as the shell derives them: a tool's secret from the meeting secret, and a view key from a tool secret (all base64url).
-const hkdf = async (ikm, label) => Buffer.from(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(label)}, await crypto.subtle.importKey('raw', Buffer.from(ikm, 'base64url'), 'HKDF', false, ['deriveBits']), 128)).toString('base64url');
+const hkdf = async (ikm, label) => Buffer.from(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(label)}, await crypto.subtle.importKey('raw', Buffer.from(ikm, 'base64url'), 'HKDF', false, ['deriveBits']), 256)).toString('base64url');
 export const toolKey = (fragment, app) => fragment.startsWith('~') ? fragment.slice(1).split('.')[0] : hkdf(fragment.split('.')[0], 'tool/' + app);   // a tool link already is the key
 export const viewKey = (tool, app) => hkdf(tool, app + '/view');

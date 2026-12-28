@@ -1,4 +1,4 @@
-// The room's write-once store, sealed. Every blob is a format byte (0x01) then AES-128-GCM: a
+// The room's write-once store, sealed. Every blob is a format byte (0x01) then AES-256-GCM: a
 // 12-byte IV, the ciphertext, a 16-byte tag, with the slot name as authenticated data, so a blob
 // cannot be moved to another slot or read with another room's key. The byte lets another format
 // in later without migrating anything. Reads are plain cacheable GETs (a slot never changes); a

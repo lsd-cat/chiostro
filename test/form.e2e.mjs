@@ -23,7 +23,7 @@ const asNewPerson = async (url) => { const t = await Tab.open(ROOT); await t.unt
 const a = await Tab.open(ROOT + 'form/');
 const ownerUrl = await build(a, false);
 console.log('owner link', ownerUrl);
-if (!/#~[\w-]{22}\.[\w-]{40,}$/.test(ownerUrl)) fail('owner link should be the form\'s own link plus a private key after a dot');
+if (!/#~[\w-]{43}\.[\w-]{60,}$/.test(ownerUrl)) fail('owner link should be the form\'s own link plus a private key after a dot');
 const publicUrl = ownerUrl.replace(/#([^.]*)\..*$/, '#$1');   // drop the owner capability after the dot
 console.log('A sees results section', await a.until(`!document.getElementById('results').hidden && document.getElementById('rcount').textContent`));
 console.log('A share box', await a.eval(`document.getElementById('publiclink').textContent + ' | ' + (document.getElementById('ownerlink').textContent === location.href)`));

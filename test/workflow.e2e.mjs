@@ -25,7 +25,7 @@ writeFileSync(join(profile, 'clip.webm'), Buffer.from(await maker.eval(`(async (
 await maker.close();
 
 // Alice from the meeting link, Bob from the pad's tool link with his own author id
-const M = randomBytes(16).toString('base64url');
+const M = randomBytes(32).toString('base64url');
 const a = await Tab.open(ROOT + 'pad/#' + M); const url = await a.until(ready);
 const T = await toolKey(url.split('#')[1], 'pad');
 const b = await Tab.open(ROOT); await b.until(`document.getElementById('toolgrid') && 'yes'`);

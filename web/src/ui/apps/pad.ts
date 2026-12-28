@@ -195,8 +195,8 @@ async function gather(text: string): Promise<{att: Map<string, Attachment>; extr
 /** The latest signed checkpoint of another pad, from its tool secret: the view key, its room, the editors' public key. */
 async function readPad(tool: string): Promise<string | null> {
   try {
-    const T = b64u.dec(tool); if (T.length !== 16) return null;
-    const V = new Uint8Array(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('pad/view')}, await crypto.subtle.importKey('raw', T, 'HKDF', false, ['deriveBits']), 128));
+    const T = b64u.dec(tool); if (T.length !== 32) return null;
+    const V = new Uint8Array(await crypto.subtle.deriveBits({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('pad/view')}, await crypto.subtle.importKey('raw', T, 'HKDF', false, ['deriveBits']), 256));
     const store = new Store(new Signaling(null, 'pad', await sha256hex(`pad:${b64u.enc(V)}`), ''), await storeKeys(V, 'pad/store'));
     const pub = ((await store.get('2'.repeat(32))) as {pub?: JsonWebKey} | null)?.pub; if (!pub) return null;
     for (const e of (await store.list()).filter(x => x.slot.startsWith('0000') && !x.slot.includes('.')).reverse()) {

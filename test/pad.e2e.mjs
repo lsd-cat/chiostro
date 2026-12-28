@@ -16,7 +16,7 @@ const text = `document.getElementById('editor').value`;
 // type like a user: set the value with the caret at the end and fire input
 const type = (s, at = null) => `(() => { const e = document.getElementById('editor'); const p = ${at === null ? 'e.value.length' : at}; e.value = e.value.slice(0, p) + ${JSON.stringify(s)} + e.value.slice(p); e.setSelectionRange(p + ${s.length}, p + ${s.length}); e.dispatchEvent(new Event('input')); 1 })()`;
 
-const M = Buffer.from(webcrypto.getRandomValues(new Uint8Array(16))).toString('base64url');   // the meeting link; the page then shows the pad's own link
+const M = Buffer.from(webcrypto.getRandomValues(new Uint8Array(32))).toString('base64url');   // the meeting link; the page then shows the pad's own link
 const a = await Tab.open(BASE + '#' + M);
 const url = await a.until(ready); console.log('pad', url);
 if (!url.includes('#~')) fail('the address bar should show the tool link, not the meeting secret');

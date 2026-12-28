@@ -29,7 +29,7 @@ async function converged(tabs, ok, ms = 90000) {
 const burst = (s, times, gap) => `(async () => { const e = document.getElementById('editor'); for (let i = 0; i < ${times}; i++) { const from = e.value.indexOf('end.') + 5; const p = from + Math.floor(Math.random() * (e.value.length - from + 1)); e.value = e.value.slice(0, p) + ${JSON.stringify(s)} + e.value.slice(p); e.setSelectionRange(p + ${s.length}, p + ${s.length}); e.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, ${gap})); } })(); 1`;
 
 // --- twenty editors ---
-const host = await Tab.open(ROOT + 'pad/#' + randomBytes(16).toString('base64url')); const url = await host.until(ready);
+const host = await Tab.open(ROOT + 'pad/#' + randomBytes(32).toString('base64url')); const url = await host.until(ready);
 const T = await toolKey(url.split('#')[1], 'pad'), padUrl = ROOT + 'pad/#~' + T;
 await host.eval(`(() => { const e = document.getElementById('editor'); e.value = '# Stress\\n\\nRACE here. [KEEP THIS RANGE] end.\\n'; e.dispatchEvent(new Event('input')); })(); 1`);
 const tabs = [host];

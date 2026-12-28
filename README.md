@@ -36,17 +36,17 @@ write. There is no database and no admin interface.
 
 ## Encryption
 
-The secret is in the link, after the `#`, so the browser never sends it to the server. Each tool of
+The secret is 256 random bits in the link, after the `#`, so the browser never sends it to the server. Each tool of
 a meeting derives its own key from it with HKDF, and a read-only link holds a further derivation
 that can read but not write. The room id the server sees is a SHA-256 hash of the secret.
 
-Everything the server stores or forwards is AES-128-GCM, sealed in the browser. Relay messages
+Everything the server stores or forwards is AES-256-GCM, sealed in the browser. Relay messages
 carry the sender's id and a counter as authenticated data, so the relay cannot replay a message or
 attribute it to someone else. In a call each participant encrypts their own audio and video with a
-key of their own, handed to the others over ECDH (P-256) and replaced whenever someone joins or
+key of their own, handed to the others over ECDH (P-384) and replaced whenever someone joins or
 leaves. Stored blobs are sealed with their slot name as authenticated data, so a blob cannot be
 moved to another slot or another room. Pad checkpoints and file manifests are signed with ECDSA
-(P-256) under a key only editors hold, so a reader with the view link can verify them and forge
+(P-384) under a key only editors hold, so a reader with the view link can verify them and forge
 nothing. Form answers are sealed to the author's public key.
 
 The server learns room ids, blob sizes, timing and client addresses. Anyone who holds a link is a

@@ -21,7 +21,7 @@ test('answers sealed to the owner: the owner opens, a wrong key cannot', async (
   assert.notEqual(b64u.enc(blob), b64u.enc(await sealTo(owner.pub, new TextEncoder().encode('secret vote'))), 'fresh ephemeral key each time');
 });
 test('session: a meeting link derives a secret per tool; a tool link is that secret alone', async () => {
-  const M = b64u.enc(crypto.getRandomValues(new Uint8Array(16)));
+  const M = b64u.enc(crypto.getRandomValues(new Uint8Array(32)));
   const pad = await session(M, 'pad'), withExtra = await session(M + '.abc', 'pad'), call = await session(M, 'meet');
   assert.equal(pad.meeting, M); assert.equal(pad.extra, ''); assert.equal(withExtra.extra, 'abc'); assert.equal(withExtra.tool, pad.tool);
   assert.notEqual(pad.tool, M, 'the tool secret is not the meeting secret');
@@ -32,6 +32,6 @@ test('session: a meeting link derives a secret per tool; a tool link is that sec
   assert.equal(await alone.roomId('pad'), await pad.roomId('pad'), 'same room either way');
   assert.equal(await alone.toolKey('meet'), null, 'a tool link reaches nothing else');
   const v = await pad.derive('pad/view');
-  assert.equal(v.length, 16); assert.equal(b64u.enc(await alone.derive('pad/view')), b64u.enc(v), 'deterministic from the tool secret');
+  assert.equal(v.length, 32); assert.equal(b64u.enc(await alone.derive('pad/view')), b64u.enc(v), 'deterministic from the tool secret');
   await assert.rejects(session('short', 'pad'));
 });
